@@ -217,7 +217,7 @@ render_html(
         border-right: 1px solid #22324C;
     }
     .block-container {
-        padding-top: 1.0rem;
+        padding-top: 3.3rem !important;
         padding-bottom: 1.8rem;
         max-width: 1440px;
     }
@@ -313,10 +313,11 @@ render_html(
         flex-shrink: 0;
     }
     .wizard-title {
-        font-size: 1.02rem;
-        font-weight: 700;
-        color: #F1F5F9;
-        margin: 0;
+        font-size: 1.0rem !important;
+        font-weight: 700 !important;
+        color: #F1F5F9 !important;
+        margin: 0 !important;
+        line-height: 1.25 !important;
     }
 
     /* Read-only 2x2 Input Summary Tiles in Column 1 */
@@ -1007,7 +1008,7 @@ with tab_studio:
                 """
                 <div class="wizard-header">
                     <span class="wizard-circle">1</span>
-                    <h3 class="wizard-title">1. Select &amp; Simulate Policy</h3>
+                    <div class="wizard-title">1. Select &amp; Simulate Policy</div>
                 </div>
                 """
             )
@@ -1220,7 +1221,7 @@ with tab_studio:
                 """
                 <div class="wizard-header">
                     <span class="wizard-circle">2</span>
-                    <h3 class="wizard-title">2. Score &amp; Plain-English Drivers</h3>
+                    <div class="wizard-title">2. Score &amp; Plain-English Drivers</div>
                 </div>
                 """
             )
@@ -1287,7 +1288,7 @@ with tab_studio:
                     """
                     <div class="wizard-header" style="border-bottom:none; margin-bottom:0.2rem; padding-bottom:0.2rem;">
                         <span class="wizard-circle">3</span>
-                        <h3 class="wizard-title">3. GenAI Executive Briefing</h3>
+                        <div class="wizard-title">3. GenAI Executive Briefing</div>
                     </div>
                     """
                 )
