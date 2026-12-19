@@ -200,7 +200,13 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-st.markdown(
+def render_html(raw_html: str) -> None:
+    """Render HTML cleanly without CommonMark 4-space indentation turning tags into code blocks."""
+    cleaned = "\n".join(line.lstrip() for line in raw_html.splitlines() if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
+
+
+render_html(
     """
     <style>
     /* Lock cohesive dark charcoal-teal fintech palette across all browsers */
@@ -463,8 +469,7 @@ st.markdown(
         height: 100%;
     }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 
@@ -845,10 +850,7 @@ with st.sidebar:
             icon="⚠️",
         )
     else:
-        st.markdown(
-            '<span class="badge-pill">✓ Real IEEE-CIS Trained Models Active</span>',
-            unsafe_allow_html=True,
-        )
+        render_html('<span class="badge-pill">✓ Real IEEE-CIS Trained Models Active</span>')
 
     st.markdown("### 1️⃣ Choose Transaction Scenario")
     input_mode = st.radio(
@@ -1065,7 +1067,7 @@ with st.sidebar:
 active_row = active_tx_df.iloc[0]
 email_disp = "Missing" if pd.isna(active_row["P_emaildomain"]) else str(active_row["P_emaildomain"])
 
-st.markdown(
+render_html(
     f"""
     <div class="hero-banner">
         <div class="hero-top">
@@ -1105,8 +1107,7 @@ st.markdown(
             </div>
         </div>
     </div>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 if is_fallback_active:
@@ -1149,7 +1150,7 @@ with cockpit_left:
         )
 
     c_prof = live_score["cluster_profile"]
-    st.markdown(
+    render_html(
         f"""
         <div class="cockpit-card {cockpit_cls}">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -1161,7 +1162,6 @@ with cockpit_left:
                 </div>
                 <div>{badge_html}</div>
             </div>
-
             <div class="meter-wrap">
                 <div class="meter-labels">
                     <span>0% (Low Risk)</span>
@@ -1173,20 +1173,16 @@ with cockpit_left:
                     <div class="meter-thresh-line" style="left:{thresh_pct:.1f}%;" title="Alert Cutoff ({thresh_pct:.0f}%)"></div>
                 </div>
             </div>
-
             <div style="font-size:0.83rem; color:#D5E5EA; margin-top:0.65rem; line-height:1.45;">
                 <strong>Recommended Action:</strong> {live_score['action_recommendation']}
             </div>
-
             {holdout_pill_html}
-
             <div style="margin-top:0.7rem; padding-top:0.65rem; border-top:1px solid #21363E; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; font-size:0.79rem; color:#94AEB8;">
                 <span><strong>Card:</strong> {str(active_row['card4']).title()} {str(active_row['card6']).title()} &bull; <strong>Email:</strong> {email_disp}</span>
                 <span><strong>Exploratory K-Means:</strong> <span style="color:{c_prof['badge_color']}; font-weight:600;">Cluster {live_score['cluster_id']} ({c_prof['short_name']})</span></span>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 with cockpit_right:
@@ -1386,15 +1382,14 @@ with tab_exec:
     ]
     for col_obj, (lbl, val, sub) in zip([k1, k2, k3, k4, k5], kpi_specs):
         with col_obj:
-            st.markdown(
+            render_html(
                 f"""
                 <div class="kpi-card">
                     <div class="kpi-label">{lbl}</div>
                     <div class="kpi-value">{val}</div>
                     <div class="kpi-sub">{sub}</div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
     st.write("")
@@ -1402,7 +1397,7 @@ with tab_exec:
 
     with left_col:
         st.markdown("#### Holdout Confusion Matrix (`118,108` Test Transactions @ `0.50`)")
-        st.markdown(
+        render_html(
             """
             <div class="cm-grid">
                 <div class="cm-cell cm-tn">
@@ -1431,8 +1426,7 @@ with tab_exec:
                 checkouts would block <strong>42,057 legitimate customers</strong>. Model scores must route orders
                 to low-friction step-up verification (3DS/OTP) or analyst review—never automatic rejection.
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
     with right_col:
@@ -1486,9 +1480,8 @@ with tab_exec:
     c0, c1, c2 = st.columns(3)
     for col_card, cid in zip([c0, c1, c2], [0, 1, 2]):
         cp = KMEANS_CLUSTER_PROFILES[cid]
-        st.markdown if False else None
         with col_card:
-            st.markdown(
+            render_html(
                 f"""
                 <div class="kpi-card" style="border-top:3px solid {cp['badge_color']};">
                     <div class="kpi-label">Cluster {cid} &bull; {cp['share_pct']} of Dataset</div>
@@ -1503,19 +1496,17 @@ with tab_exec:
                     </div>
                     <div class="kpi-sub">{cp['summary']}</div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
-    st.markdown(
+    render_html(
         """
         <div class="caveat-box" style="margin-top:0.85rem;">
             <strong>Crucial Methodological Caveat:</strong> K-Means clustering is <strong>strictly exploratory</strong>.
             It surfaces natural transaction regimes (such as small-basket high-velocity Cluster 1 vs. mature-tenure Cluster 2)
             and <strong>does NOT classify or predict fraud</strong>.
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     st.divider()
@@ -1537,14 +1528,13 @@ with tab_exec:
     ]
     for r_col, (r_title, r_body) in zip([r1, r2, r3], recs):
         with r_col:
-            st.markdown(
+            render_html(
                 f"""
                 <div class="kpi-card">
                     <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.35rem; color:#53D8D6;">{r_title}</div>
                     <div class="kpi-sub" style="font-size:0.84rem; color:#C6D9DF;">{r_body}</div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
     st.divider()
@@ -1575,7 +1565,7 @@ with tab_exec:
     for idx, (p_title, p_risk, p_guard) in enumerate(pillars):
         target_col = g1 if idx % 2 == 0 else g2
         with target_col:
-            st.markdown(
+            render_html(
                 f"""
                 <div class="rai-card" style="margin-bottom:0.85rem;">
                     <div style="font-size:0.98rem; font-weight:700; color:#EFF7F9; margin-bottom:0.45rem;">{p_title}</div>
@@ -1586,6 +1576,5 @@ with tab_exec:
                         <strong style="color:#53D8D6;">Safeguard:</strong> {p_guard}
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
